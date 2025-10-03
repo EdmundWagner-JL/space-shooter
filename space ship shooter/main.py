@@ -1,4 +1,3 @@
-
 import pgzrun
 
 WIDTH=800
@@ -12,7 +11,8 @@ ship = Actor("space_ship")
 ship.pos = 400, 500
 bullets =[]
 wasps = []
-def draw():
+def draw(): 
+    global game
     screen.blit("stars", (0, 0))
     ship.draw()
     for bullet in bullets:
@@ -20,6 +20,17 @@ def draw():
     for wasp in wasps:
         wasp.draw()
     screen.draw.text(str(lives), (750, 10), color="orange", fontsize=50)
+
+    screen.draw.text("Score:" + str(score), (10, 10), color="orange", fontsize=50)
+
+    if game == False:
+        screen.fill("white")
+        screen.draw.text("GAME OVER", center = (400, 300), color="red", fontsize=80)
+    
+    screen.draw.text("LEVEL" + str(level), center=(400, 30), color="green", fontsize=50)
+               
+    
+
 
 def spawn_Wasps():
     global level
@@ -39,7 +50,11 @@ def on_key_down(key):
         sounds.eep.play()
 
 def update(): 
-    global wasps, bullets, lives, score, level
+    global wasps, bullets, lives, score, level, game
+    
+    if lives <= 0:
+        game = False
+
     if keyboard.a:
         if ship.x > 50:
             ship.x -= 5
@@ -53,7 +68,6 @@ def update():
     for wasp in wasps[:]:
         wasp.y += 1
         if wasp.y >550:
-            global lives
             wasps.remove(wasp)
             lives -= 1
         for bullet in  bullets[:]:
@@ -62,5 +76,15 @@ def update():
                     wasps.remove(wasp)
                     global score
                     score += 10
+                    sounds.explosion.play()
+        
+        if ship.colliderect(wasp):
+            wasps.remove(wasp)
+            lives -= 1
+        
+        if len(wasps) == 0:
+            level += 1
+            spawn_Wasps()
+                 
 spawn_Wasps()
 pgzrun.go()
